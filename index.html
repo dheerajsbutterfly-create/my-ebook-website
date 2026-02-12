@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My eBook Website</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    transition: 0.3s;
+}
+
+/* LOGIN PAGE */
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.login-box {
+    background: white;
+    padding: 30px;
+    width: 300px;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+.login-box input {
+    width: 90%;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+.login-box button {
+    padding: 10px;
+    width: 100%;
+    cursor: pointer;
+    background: #222;
+    color: white;
+    border: none;
+}
+
+/* HEADER */
+header {
+    background: #222;
+    color: white;
+    padding: 15px;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header button {
+    padding: 6px 12px;
+    border: none;
+    cursor: pointer;
+}
+
+/* LIBRARY */
+.library {
+    display: none;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.book-card {
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.book-card:hover {
+    transform: scale(1.05);
+}
+
+.book-card img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.book-card p {
+    font-size: 14px;
+    color: #555;
+}
+
+/* READER */
+.reader {
+    display: none;
+    padding: 30px;
+    max-width: 900px;
+    margin: auto;
+}
+
+.reader h2 {
+    margin-top: 0;
+}
+
+.reader-content {
+    margin-top: 20px;
+    line-height: 1.8;
+    font-size: 18px;
+    white-space: pre-line;
+}
+
+.reader button {
+    margin-bottom: 20px;
+    padding: 8px 12px;
+    background: #222;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+/* DARK MODE */
+.dark {
+    background: #121212;
+    color: white;
+}
+
+.dark .book-card {
+    background: #1e1e1e;
+    color: white;
+}
+
+.dark .login-box {
+    background: #1e1e1e;
+    color: white;
+}
+
+.dark header {
+    background: #000;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="login-container" id="loginPage">
+    <div class="login-box">
+        <h2>Login</h2>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <p id="loginError" style="color:red;"></p>
+    </div>
+</div>
+
+<!-- HEADER -->
+<header id="mainHeader">
+    <h2>📚 My eBook Library</h2>
+    <div>
+        <button onclick="toggleDarkMode()">🌙</button>
+        <button onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<!-- LIBRARY -->
+<div class="library" id="library"></div>
+
+<!-- READER -->
+<div class="reader" id="reader">
+    <button onclick="backToLibrary()">⬅ Back to Library</button>
+    <h2 id="bookTitle"></h2>
+    <p id="bookDescription"></p>
+    <div class="reader-content" id="bookContent"></div>
+</div>
+
+<script>
+const books = [
+{
+    title: "The Hitman Rohit sharma",
+    cover: "https://picsum.photos/200/300?random=1",
+    description: "The Life Story Of Rohit Sharma.",
+    content: `ROHIT SHARMA
+
+THE KING OF MUMBHAIII.......
+
+Rohit Gurunath Sharma (born 30 April 1987) is an Indian international cricketer and the former captain of the India national cricket team in all formats of the game.[3] He is a right-handed top-order batter. He represents Mumbai in domestic cricket and Mumbai Indians in the Indian Premier League. Sharma was a member of the teams that won the 2007 T20 World Cup, the 2013 ICC Champions Trophy and was the winning captain of the 2024 T20 World Cup and the 2025 ICC Champions Trophy.
+
+Sharma holds several batting records which include most runs in T20 Internationals, most sixes in international cricket,[a] most double centuries in ODI cricket (3), most centuries at Cricket World Cups (7) and joint most hundreds in Twenty20 Internationals (5).[5] He also holds the world record for the highest individual score (264) in a One Day International (ODI) and also holds the record for scoring most hundreds (five) in a single Cricket World Cup, for which he won the ICC Men's ODI Cricketer of the Year award in 2019.[6] He is the first and only captain to lead a team in all[b] ICC tournament finals.[7]
+
+He formerly captained Mumbai Indians and the team has won five Indian Premier League titles in 2013, 2015, 2017, 2019 and 2020 under him, making him the most successful captain in IPL history, sharing this record with MS Dhoni. He is also one of two players who have played in every edition of the T20 World Cup, from the inaugural edition in 2007 till 2024.[c] He is the only Indian player to win two T20 World Cups. He became the second Indian captain to win a T20 World Cup.
+
+He has received two national honours, the Arjuna Award in 2015 and the prestigious Khel Ratna Award in 2020 by the Government of India. Under his captaincy, India won the 2018 Asia Cup and the 2023 Asia Cup, the seventh and eighth time the country won the title, both in ODI format as well as the 2018 Nidahas Trophy, their second overall and first in T20I format.
+
+Early life
+Sharma was born on 30 April 1987 into a Marathi-Telugu family in Bansod, Nagpur, Maharashtra, India.[8][9][3] His mother, Purnima Sharma, is from Visakhapatnam, Andhra Pradesh.[10] His father, Gurunath Sharma, worked as a caretaker of a transport firm storehouse. Sharma was raised by his grandparents and uncles in Borivali because of his father's low income. He would visit his parents, who lived in a single-room house in Dombivli, only during weekends.[11] He has a younger brother, Vishal Sharma.[12]
+
+Sharma joined a cricket camp in 1999 with his uncle's money. Dinesh Lad, his coach at the camp, asked him to change his school to Swami Vivekanand International School, where Lad was the coach and the cricket facilities were better than those at Sharma's old school. Sharma recollects, "I told him I couldn't afford it, but he got me a scholarship. So for four years I didn't pay a penny, and did well in my cricket".[12] Sharma started as an off-spinner who could bat a bit before Lad noticed his batting ability and promoted him from number eight to open the innings. He excelled in the Harris and Giles Shield school cricket tournaments, scoring a century on debut as an opener.[13]
+
+Personal life
+
+Sharma and Ritika Sajdeh during their wedding
+Sharma married his longtime girlfriend, Ritika Sajdeh on 13 December 2015 whom he first met in 2008. They welcomed their first child, a daughter born on 30 December 2018.[14] Their second child, a son, was born on 15 November 2024. Sharma is a practitioner of the meditation technique Sahaj Marg.[15][16][17][18]
+
+Commercial endorsements
+Sharma has been sponsored by several brands including CEAT and the Swiss watchmaker Hublot.[19][20] In his career, Sharma has endorsed many other brands including Maggi, Glow & Lovely, Lay's, Nissan, energy drink Relentless, Nasivion nasal spray, Aristocrat by VIP Industries, Adidas and Oppo mobiles.[21]
+
+Youth career
+Sharma made his List A debut for West Zone against Central Zone in the Deodhar Trophy at Gwalior in March 2005. Batting at number eight, he scored 31 not out as West Zone won by 3 wickets with 24 balls remaining. Cheteshwar Pujara and Ravindra Jadeja made their debuts in the same match.[22] It was Sharma's unbeaten innings of 142 in 123 balls against North Zone at the Maharanna Bhupal College Ground in Udaipur in the same tournament that brought him into the limelight.[23] He visited Abu Dhabi and Australia with the India A squad and was then included among India's 30-member probable's list for the upcoming ICC Champions Trophy tournament, although he did not make the final squad.[24]
+
+Sharma made his first-class debut for India A against New Zealand A at Darwin in July 2006. He scored 57 and 22 as India won by 3 wickets.[25] He made his Ranji Trophy debut for Mumbai in the 2006–07 season and scored 205 off 267 balls against Gujarat.[26] Mumbai went on to win the tournament with Sharma scoring a half-century (57) in his second innings in the final against Bengal.[27]
+
+Sharma has spent his entire domestic first-class career at Mumbai. In December 2009, he made his highest career score of 309 not out in the Ranji Trophy against Gujarat.[28] In October 2013, upon the retirement of Ajit Agarkar, he was appointed team captain ahead of the 2013–14 season.[29]
+
+International career
+Further information: List of international cricket centuries by Rohit Sharma
+Centuries against nations
+Opponent	Test	ODI	T20I	Total
+ Afghanistan	–	1	1	2
+ Australia	1	9	–	10
+ Bangladesh	–	3	–	3
+ England	4	3	1	8
+ New Zealand	–	2	–	2
+ Pakistan	–	2	–	2
+ South Africa	3	3	1	7
+ Sri Lanka	1	6	1	8
+ West Indies	3	3	1	7
+ Zimbabwe	–	1	–	1
+Total	12	33	5	50
+Test matches
+In November 2013, during Sachin Tendulkar's farewell series, Sharma made his Test debut at Eden Gardens in Kolkata against West Indies and scored 177, the second-highest individual score on debut by an Indian to Shikhar Dhawan (187).[30] He followed it up with 111 (not out) in the second Test at his home ground, the Wankhede Stadium in Mumbai.[31]
+
+Having been out of the Test team since 2017–18, Sharma went on the 2018–19 tour of Australia after he had earned a recall earlier. Chief selector M. S. K. Prasad said the reason for his recall was that his natural game suited the bouncy Australian pitches.[32] Sharma played in the first Test in Adelaide, scoring 37 and 1 in an Indian victory.[33][34] During the first Test, he sustained a minor injury which saw him miss the second Test in Perth.[35] He recovered for the Boxing Day third Test at Melbourne and scored 63 (not out) to help India total 443/7 and win both the Test and the series.[36] After the third Test, Sharma had to return to India for the birth of his daughter.[37]
+
+In October 2019, in the third Test against South Africa, Sharma scored his 2,000th run and his first double century in Tests. He made 212 in the first innings of the match.[38][39] Sharma was named as vice-captain of India's Test team during the tour of Australia in 2020, replacing Cheteshwar Pujara.[40][41][42]
+
+He had a successful home series against England in 2021. Instrumental in his team's comeback after a defeat in the first Test at Chennai, he scored a century, one that The Guardian termed "deserves to be considered one of the greatest this century."[43] He put on 167 runs with Ajinkya Rahane for the fourth wicket while making 161 runs in an innings that included 18 fours and two sixes.[44] India went on to win the Test by 317 runs.[45] He top-scored for his side in both innings of the low-scoring third Test in Ahmedabad with scores of 66 and 25 contributing to his team's win.[46] Sharma finished the series aggregating 345 runs, the most for India, at an average of 58.[43] He went on to score his first overseas Test century on 4 September 2021 with an innings of 127 against England at The Oval, also reaching the milestone of 3,000 runs in Test cricket.[47]
+
+Later, he was appointed as the captain of India's Test team in February 2022, succeeding Virat Kohli, ahead of a two-match series against Sri Lanka.[48] Sunil Gavaskar praised his leadership and Chetan Sharma, India's chairman of selectors, said: "We will groom future captains under him".[49]
+
+He had a poor run of form with the bat in the 2024–25 season. His captaincy also came under criticism following the 0–3 home series defeat to New Zealand, India's first Test series loss at home in 12 years,[50] and the 1–3 away loss to Australia that followed. In his eight final Tests, he managed to score just one half-century and averaged 10.93. On 7 May 2025, ahead of India's England tour, he announced his retirement from Test cricket. He finished his Test career having played 61 Tests and making 4,301 runs at 40.57. In the 24 Tests he captained, India won 12, losing nine and drawing 3.[51][52][53]
+
+2015, 2019 and 2023 Cricket World Cups
+Main articles: 2015 Cricket World Cup, 2019 Cricket World Cup, and 2023 Cricket World Cup
+
+Sharma during the 2015 Cricket World Cup in Australia
+In March 2015, Sharma made his first appearance in the Cricket World Cup and played in eight matches for India in the 2015 tournament in Australia. India reached the semi-final stage where they were defeated by Australia. Sharma scored 330 runs in the tournament with one century, a score of 137 in the quarter-final against Bangladesh.[54]
+
+On 15 April 2019, Sharma was appointed vice-captain of India's squad for the 2019 World Cup in England.[55] In the opening match against South Africa, he scored 122, including his 12,000th run in international cricket.[56][57] He followed it up with centuries against Pakistan, England and Bangladesh. In the match against Sri Lanka, hitting yet another century, he became the first batsman to score five centuries in a single World Cup tournament,[58] and equalled Tendulkar's record for the most centuries (6) in all World Cup matches.[59] Sharma totalled 648 runs in the tournament to finish as the leading run-scorer and win the ICC's Golden Bat award, the third Indian player to do so.[60]
+
+On 8 October 2023, during the ICC Cricket World Cup, Sharma was entrusted with the captaincy responsibilities for the Indian team in a match against Australia. This significant moment marked the first time he captained the Indian side in the Cricket World Cup. What set this particular event apart was that at that time, he had become the oldest player to lead the Indian team in the tournament,[61] showcasing his maturity and experience as a cricketer.
+
+On 11 October 2023, during a match against Afghanistan in the Cricket World Cup 2023, Sharma achieved a milestone by surpassing the Sachin Tendulkar's record for the most centuries in World Cup history. With a display of batting prowess, Sharma notched his seventh century, breaking the record in this World Cup encounter.[62]
+
+Other one-day international matches
+Sharma made his full international debut in a one-day match against Ireland in Belfast on 23 June 2007. This was part of the 2007 Future Cup competition which also involved South Africa. He was number seven in the batting order but did not bat as India won the game by 9 wickets.[63]
+
+He scored his maiden ODI half-century (52) against Pakistan at Jaipur on 18 November 2007 and was selected for the Indian squad going to the 2007–08 Commonwealth Bank Series in Australia.[64][65] In that series, he scored 235 runs at an average of 33.57 with 2 fifties, including 66 in the first final at Sydney when he partnered Sachin Tendulkar for most of India's successful run chase.[66][67] After that, however, his ODI performances suffered a downturn and he lost his middle-order position to Suresh Raina. Later, Virat Kohli took his position as the reserve batsman. In December 2009, following his triple century in the Ranji Trophy, he was recalled to the ODI team for the tri-nations tournament in Bangladesh as Tendulkar opted to rest in the series.[68]
+
+He scored his maiden ODI century (114) against Zimbabwe on 28 May 2010 and followed it up with another century in the next match of the tri-series against Sri Lanka on 30 May 2010 by scoring 101 not out.[69][70] He had a run of poor form in South Africa just before the 2011 World Cup and as a consequence he was left out of India's squad for the tournament.[71]
+
+Sharma was recalled to the limited-overs squad for the tour of the West Indies in June and July 2011.[72] In the first match at Queen's Park Oval, he scored 68 (not out) from 75 balls with three fours and a six. In the third match at the Sir Vivian Richards Stadium in Antigua, he scored a match-winning 86 off 91 balls after India had been reduced to 92 for 6.[73]
+
+He had a disastrous loss of form in 2012 and scored only 168 runs in the whole calendar year at the very low average of 12.92 with just a single half-century. Even so, his captain Mahendra Singh Dhoni showed faith in him, and his career was revived in 2013. Dhoni decided to move him up the batting order to open the innings with Shikhar Dhawan in the 2013 ICC Champions Trophy. The pairing was a success and India won the competition, defeating hosts England in the final.[74]
+
+His good form continued and, later in the year against Australia, he scored 141 (not out) in Jaipur. He followed that with 209 off 158 balls in Bangalore and established a then-world record for the most sixes (16) in a one-day international innings (since beaten by Eoin Morgan of England with 17).[75] On 13 November 2014, playing against Sri Lanka at Eden Gardens in Kolkata, Sharma broke the world record for the highest score in a one-day international innings with 264 from 173 deliveries.[76][77]
+
+In December 2017, India's captain Virat Kohli was rested for the series against Sri Lanka, in preparation for India's tour to South Africa, which began in the first week of January 2018. In his place, Sharma was appointed team captain and India under his leadership won the series 2–1, their eighth consecutive series win since defeating Zimbabwe in June 2016.[78][79] Sharma also hit his third ODI double-century in this series, scoring 208 (not out) to extend his record of most ODI double-centuries by a player.[80]
+
+In September 2018, in the absence of many top players including regular captain Virat Kohli, Sharma led India to win the 2018 Asia Cup, where they defeated Bangladesh in the final.[81]
+
+On 12 January 2019, in the opening match against Australia at the Sydney Cricket Ground, Sharma scored 133 but it was in vain as India lost by 34 runs. It was his 22nd century in one-day internationals.[82] At Delhi on 13 March 2019, in the fifth and final match of a home series against Australia, Sharma scored 56 including his 8,000th run in one-day internationals. It was his 200th innings.[83] In 2019, he scored the most runs in ODIs by any batsman, with 1,490 runs in the calendar year, including 7 centuries.[84]
+
+In November 2020, Sharma was nominated for the ICC Men's ODI Cricketer of the Decade award.[85][86]
+
+In July 2022, Sharma became the first Indian captain to lead their team to both T20I and ODI series wins in England. He became the 3rd Indian captain to win an ODI series in England, and the first since 2014.[87]
+
+In February 2025, at the ICC Champions Trophy, in a group game against Bangladesh, Rohit Sharma became the 2nd fastest player to score 11,000 runs in ODI Cricket. He achieved this feat in 261 innings, behind only Virat Kohli who achieved it in 222 innings.[88]
+
+Twenty20 international matches
+
+Sharma hitting a six
+Sharma was included in the Indian squad for the 2007 ICC World Twenty20 and made his mark by scoring an unbeaten 50 from 40 deliveries against hosts South Africa in a must win Super Eight match. This enabled India to win the match by 37 runs and they went on to defeat Pakistan in the final, when Sharma scored 30 (not out) from 16 deliveries.[89][90]
+
+On 2 October 2015, during the South African tour of India, Sharma scored 106 in the first Twenty20 international at HPCA Stadium in Dharamshala. With that, he became the second Indian cricketer to have scored centuries in all three formats of international cricket.[91]
+
+In December 2017, in a series against Sri Lanka, Sharma scored the joint-fastest T20I century, in 35 balls, ending with 118 from 43 deliveries, equaling the record of David Miller. This was also his second century in Twenty20 internationals.[92]
+
+On 8 July 2018, during a series in England, Sharma became the second Indian batsman, after Virat Kohli, to score 2,000 runs in a Twenty20 international career.[93] He was the fifth batsman worldwide to achieve the feat; the others besides Kohli were Brendon McCullum, Martin Guptill and Shoaib Malik.[94] He also scored his third T20I century during this series, equaling the then-record for most T20I centuries, held by Colin Munro.[95]
+
+In March 2018, he led Team India to win the Nidahas Trophy under his captaincy.[81] In November 2018, in a series against West Indies, he scored his fourth T20I century, creating a new record for the most centuries by a player in T20I cricket.[96]
+
+In November 2019, in the opening match of the series against Bangladesh, Sharma became the most-capped cricketer for India in T20Is, playing in his 99th match.[97] In the next match of the series, he became the first male cricketer for India to play in 100 T20Is.[98]
+
+In November 2020, Sharma was nominated for the ICC Men's T20I Cricketer of the Decade award.[85][86]
+
+In July 2022, Sharma became the first captain in T20I history to lead their team to 14 consecutive victories.[87]
+
+With his participation in the 2022 T20 World Cup in Australia, Sharma became the only Indian cricketer to have played in every edition of the tournament since its inception in 2007.[99]
+
+On 27 October 2022, Sharma broke the record for most sixes by an Indian batsman in T20 World Cups, previously held by Yuvraj Singh, hitting his 34th six against Netherlands at Sydney Cricket Ground.[100][101]
+
+In May 2024, he was named as a captain in India's squad for the 2024 ICC Men's T20 World Cup tournament.[102] In June 2024, during a match against Ireland, he achieved the milestone of hitting 600 sixes in international cricket across all formats.[103] On 29 June 2024, Sharma led India to win the 2024 T20 World Cup after defeating South Africa in the final.[104] In the post-match press conference after the T20 World Cup victory, Sharma declared his retirement from T20Is, while confirming that he would continue to represent India in ODIs and Test match formats.[105][106]
+
+Indian Premier League career
+Rohit Sharma joined the Indian Premier League (IPL) in 2008 when he was signed by the Deccan Chargers franchise, based in Hyderabad, for the sum of US$750,000 a year.[107] In 2009, he won the IPL for the first time as the vice-captain of the team. In the 2011 auction, he was sold for US$2 million to the Mumbai Indians.[108] He scored his maiden IPL century in the 2012 season with 109* off 60 balls against the Kolkata Knight Riders.[109] In the 2015 season, he missed his century falling short by just two runs, scoring 98* off 65 balls in the first match of the season against Kolkata Knight Riders but it went in vain as it came in a losing cause.[110] Again in the 2018 season, he missed his century, scoring 94 off 52 balls against Royal Challengers Bangalore coming in a 46-run win.[111] Then he scored his second IPL century in 2024 tournament with 105* off 63 balls against the arch-rivals Chennai Super Kings but this came in a losing cause, this was his 1st century after 12 long years.[112]
+
+Under his leadership, Mumbai has won the IPL in 2013, 2015, 2017, 2019 and 2020; they also won the former Champions League Twenty20 competition in 2013.[113]
+
+Sharma has been one of the most successful players in the IPL as captain since 2013 of the Mumbai Indians, who have won the tournament five times under his leadership.[113][114] He led Mumbai Indians in 158 matches securing 87 victories, making him the second-most successful captain in IPL history surpassed only by MS Dhoni with 136 victories.[115] He is one of seven players who have scored 5,000 career runs in the competition. He has scored 7,046 runs with 2 centuries and 47 half centuries and is the second-highest run scorer after Virat Kohli (8,661).[116] In 2024, Sharma was sacked as the captain, in favour of Hardik Pandya, their new buy.[117] This sparked massive controversy among the fans and many were disappointed that Sharma was not put back as captain.
+
+Playing style
+
+Sharma playing a late cut shot during the 2015 World Cup
+Sharma is an aggressive batsman but plays with style and elegance.[118] He is usually an opening batsman in limited overs cricket, but has played most of his Test cricket as a middle-order batsman.[119] In limited overs cricket, Sharma is widely recognised as one of the format's most outstanding batsmen.[120][121] And for his attacking batting and six hitting abilities he often referred as Hitman.[122]
+
+Sunil Gavaskar considers Sharma to have a batting style similar to those of Virender Sehwag and Viv Richards. In his column for The Times of India in November 2018, Gavaskar said:[123]
+
+The standout performer in both the limited overs series and the T20 series has been Rohit Sharma. Like Virender Sehwag before him, he is unstoppable once he gets going and like Viru he has an appetite for big hundreds. When Viru used to get out looking to hit another delivery out of the park, there used to be consternation around the ground, just like it is when Rohit gets out to a seemingly casual shot. If Rohit can turn his white ball exploits into red ball cricket, he will be the most destructive batsman in the world after Viv Richards and Virender Sehwag.
+
+While Sharma is not a regular bowler, he can bowl right-arm off spin.[3] He usually fields in the slips and has said this is a part of his game which he works very hard on for improvement.[124]
+
+Achievements
+See also: List of highest individual scores in One Day International cricket
+Sharma scored the highest-ever individual score in a One Day International match, with a 264 against Sri Lanka at the Eden Gardens, Kolkata on 13 November 2014.[3] He is the only player to have scored three double-centuries in ODIs.[125] In January 2020, Sharma was named as the ODI Player of the Year by the International Cricket Council (ICC).[126] In 2019, Sharma became the only batsman to scored five centuries in a single edition of the Cricket World Cup.[127]
+
+On 5 October 2019, during a Test match against South Africa, Sharma became the first batsman to score two centuries in a match on his first appearance as an opening batsman.[128] In the same series, he broke Shimron Hetmyer's record for the highest number of sixes in a Test series.[129]
+
+On 11 October 2023, Sharma achieved a historic feat during the 2023 Cricket World Cup match against Afghanistan team, when he surpassed the record previously held by Chris Gayle for the most international sixes (553).[130][131]
+
+On 14 October 2023, Sharma achieved another milestone by becoming the first Indian to complete 300 sixes in the 50-overs format.[132] This feat occurred during an India-Pakistan match at Narendra Modi Stadium, in front of more than 100,000 fans.[133]
+
+During a 22 October 2023 match against New Zealand, Sharma became the first Indian batter to hit 50 One Day International (ODI) sixes in a calendar year.[134]
+
+On 2 August 2024, Sharma surpassed Eoin Morgan to have hit most sixes in international cricket as captain.[135]
+
+Sharma's 19 Player of the Match awards is the highest by an Indian in IPL history.[136]
+
+Television appearances
+Year	Title	Role	Notes	Ref.
+2024	The Great Indian Kapil Show	Guest/Himself	Talk show on Netflix	[137][138]
+Commercial investments
+The Rohit Sharma Cricket Academy, established in Dubai in September 2024 under the "CricKingdom by Rohit Sharma"[139] brand and operated by franchise partner Grasport, ceased operations abruptly in May 2025 after approximately ten months.[140] The academy enrolled around 35 families who prepaid for advanced cricket training but experienced significant operational difficulties, including mismanagement and financial instability.[141] Training sessions became irregular, coaches went unpaid for extended periods, and communication with stakeholders diminished, leading to the suspension of all activities in mid-May 2025.[142] In response, CricKingdom terminated its agreement with Grasport and announced plans to independently relaunch the academy by September 2025.[143]
+
+In June 2025, Indian cricketer Rohit Sharma made a strategic investment in Prozo,[144] a supply chain firm specializing in supporting India’s new-age commerce sector. The exact amount of Sharma’s investment was not disclosed. Since its founding in 2016, Prozo has raised a total of $20 million from investors including Sixth Sense Ventures and Jafco Asia, operating 42 tech-enabled warehouses across more than 2.2 million square feet and serving over 24,000 pin codes, with a revenue run-rate of ₹250 crore.[145]
+
+Philanthropy
+Sharma engages in numerous philanthropic activities, promoting various causes such as animal welfare, health, and children.[146] He is particularly vocal about the protection of animals and has supported various initiatives and organisations to promote the cause.[147]
+
+In February 2015, Sharma joined People for the Ethical Treatment of Animals (PETA) to support sterilisation of homeless cats and dogs. When supporting the cause Sharma said, "Sterilisation is important because I feel that if we can stop (the homeless-animal crisis), there will be control of population among the street dogs".[148]
+
+In September 2015, along with Hollywood actors Matt LeBlanc and Salma Hayek, Sharma joined an anti-poaching campaign in Kenya to save the wild animals of Africa including the last surviving northern white rhinoceros. When joining the campaign Sharma said, "I have been a member of PETA and when I was informed about the cause, I thought it is my duty to join the anti-poaching drive. That's what got me to Nairobi. I was fascinated to have a look at Sudan (the last northern white rhino) and the sniffer dogs who catch hold of the poachers".[149]
+
+In November 2017, Sharma in a video on social media said that he had agreed with an online store to merchandise mobile phone covers and other items that would use his name and ODI jersey no. 45. Sharma also told his Twitter followers: "All proceeds from your purchases would go to an animal charity of my choice".[150]
+
+In 2018 on "World Rhino Day", Sharma was announced as the WWF-India Rhino Ambassador. Ravi Singh, the CEO and Secretary General of WWF-India, said "We welcome Rohit into the WWF family". After taking a pledge for the cause of rhino conservation, Sharma said, "My love for rhinos sparked when I first heard about Sudan, the last male northern white African rhino who died this year thus leading to the inevitable extinction of the entire species and that broke my heart. As the world and I mourned for my fallen friend Sudan, I researched the best way for me to help prevent something like this happening and the best way I know how is to create awareness. After getting in touch with WWF I learnt that 82% of the world's rhinos reside in India and I am honoured to be WWF-India's rhino ambassador to spread awareness and do my bit to contribute to the protection and survival of the rhino and help make this world a better place for them."[151]
+
+References
+ 624 as on 11 December 2024.[4] He also has highest sixes in the T20I format (205).
+ 2023 ICC World Test Championship Final, 2023 ICC ODI Cricket World Cup final,2024 ICC T20 World Cup final and 2025 ICC Champions Trophy final
+ The other player is Shakib Al Hasan of Bangladesh.
+ "Rohit Sharma Reveals Origins Of His Nickname 'The Hitman'". 19 May 2020. Retrieved 29 June 2022.
+ "How did Rohit Sharma's nickname 'Hitman' come about?". ESPNcricinfo. 19 May 2020. Retrieved 30 March 2023.
+ "Rohit Sharma". ESPNcricinfo. ESPN Sports Media Ltd. Retrieved 31 July 2019.
+ "Test+ODI+T20I matches | Batting records | Most sixes in career". ESPNcricinfo. Retrieved 6 March 2024.
+ "IND vs AFG: Rohit Sharma becomes first player to score 5 T20I centuries". 17 January 2024.
+ "T20 World Cup final: Rohit Sharma becomes first-ever captain to win 50 T20Is". The Indian Express. 30 June 2024. Retrieved 30 June 2024.
+ "The unmatched legacy of Rohit Sharma in men's ICC tournaments". ICC official Facebook Page. 6 March 2025.
+ Rao, Ch Sushil (18 April 2023). "Watch: Rohit Sharma wins hearts with his Telugu". The Times of India.
+ Ash, Sauradeep (21 February 2023). "International Mother Language Day 2023: Mother Tongue of India cricket team players, who can speak multiple languages in Team India". My Khel.
+ "Telugu connection to Twenty20 World Cup". The Hindu. 24 September 2007. Retrieved 4 August 2019.
+ "Rohit's kept his promise". The Indian Express. 23 February 2008. Retrieved 4 August 2019.
+ "Forthcoming attraction". ESPNcricinfo. 27 February 2008. Retrieved 4 August 2019.
+ "The untold story of Rohit Sharma". ABP Live. 2017. Archived from the original on 17 April 2017. Retrieved 4 August 2019.
+ "Rohit Sharma and Ritika Sajdeh wedding pictures". International Business Times. 14 December 2015. Retrieved 4 August 2019.
+ "Rohit Sharma embraces heartfulness meditation". New Indian Express. 3 January 2020. Retrieved 3 January 2020.
+ "Rohit Sharma, Ritika Sajdeh welcome second child — a boy; Indian Test captain likely to play first Test at Perth". The Hindu. Archived from the original on 17 November 2024. Retrieved 17 November 2024.
+ "Rohit Sharma, Ritika Sajdeh blessed with baby boy". The Times of India. Archived from the original on 17 November 2024. Retrieved 17 November 2024.
+ "Rohit Sharma: 11 facts about ODIs triple double centurion". 14 November 2014.
+ "Rohit Sharma signs as Brand Ambassador for Hublot watches". The Hindu. 2 May 2016. Retrieved 4 August 2019.
+ "CEAT extends bat deal with Rohit Sharma by 3 years". Economic Times. 31 October 2018. Retrieved 4 August 2019.
+ "The rise of brand Rohit Sharma". MAM. Indian Television. 3 September 2018. Retrieved 4 August 2019.
+ "Deodhar Trophy: Central Zone v West Zone at Gwalior, 25 February 2006". ESPNcricinfo. 25 February 2006. Retrieved 4 August 2019.
+ "Vidyut and Rao power South to big win". ESPNcricinfo. 3 March 2006. Retrieved 4 August 2019.
+ "'I was expecting the call-up' – Rohit Sharma". ESPNcricinfo. 9 August 2006. Retrieved 4 August 2019.
+ "Top End Series: India A v New Zealand A at Darwin, 11–14 July 2006". ESPNcricinfo. 14 July 2006. Retrieved 4 August 2019.
+ Monga, Sidharth (6 February 2007). "Leaders of a revival". ESPNcricinfo. Retrieved 4 August 2019.
+ "Ranji Trophy Super League final: Mumbai v Bengal at Mumbai, 2–5 February 2007". ESPNcricinfo. 5 February 2007. Retrieved 4 August 2019.
+ "Group A, Ranji Trophy Super League. Mumbai v Gujarat, 15–18 December 2009". ESPNcricinfo. 18 December 2009. Retrieved 4 August 2019.
+ "Rohit Sharma named skipper of Mumbai Ranji team". Firstpost. 17 October 2013. Retrieved 4 August 2019.
+ "Most runs in debut Test match". ESPNcricinfo. 2019. Retrieved 5 August 2019.
+ "Tendulkar era ends with 2–0 sweep". ESPNcricinfo. 16 November 2013. Retrieved 5 August 2019.
+ "Rohit Sharma recalled for Test tour of Australia". Cricket 365. 26 October 2018. Retrieved 4 August 2019.
+ "Bumrah stars but Australia's tail makes India sweat for famous victory". ESPNcricinfo. 9 December 2018. Retrieved 4 August 2019.
+ "India vs Australia 1st Test: India beat Australia by 31 runs on Day 5 in Adelaide". The Times of India. 10 December 2018.
+ "Australia v India: Ravichandran Ashwin and Rohit Sharma ruled out of second Test". BBC Sport. 13 December 2018. Retrieved 4 August 2019.
+ "India vs Australia 3rd Test: India beat Australia by 137 runs to take 2–1 lead in four-match series". The Times of India. 30 December 2018. Retrieved 4 August 2019.
+ "Rohit Sharma to return home after daughter's birth, will miss Sydney Test". India Today. 31 December 2018. Retrieved 4 August 2019.
+ "Rohit Sharma completes 2,000 runs in Test cricket". Sportstar. 19 October 2019. Retrieved 20 October 2019.
+ "Maiden Test double century of Rohit Sharma". Times of India. 20 October 2019. Retrieved 20 October 2019.
+ "Aus vs Ind Test series | Rohit Sharma replaces Pujara as vice-captain". The Hindu. 1 January 2021. ISSN 0971-751X. Retrieved 19 March 2021.
+ "Rohit was always set to be vice-captain on return, Pujara stop-gap arrangement, says BCCI official". Scroll.in. Retrieved 19 March 2021.
+ "Rohit Sharma replaces Pujara as vice-captain of Indian Test team". Deccan Herald. 1 January 2021. Retrieved 19 March 2021.
+ Naylor, Gary (8 March 2021). "India 3–1 England: player ratings for the Test series". The Guardian. Retrieved 9 March 2021.
+ Martin, Ali (13 February 2021). "Rohit Sharma's 161 puts India in driving seat against England in second Test". The Guardian. Retrieved 9 March 2021.
+ "India v England: Hosts win second Test in Chennai by 317 runs". BBC Sport. 16 February 2021. Retrieved 9 March 2021.
+ "India vs England: 'No Demons, Normal and Typical Indian Pitch' – Rohit Sharma Defends Motera Wicket". News18. 25 February 2021. Retrieved 9 March 2021.
+ Raj, Pratyush (4 September 2021). "India in England: Rohit Sharma hits his 1st Test hundred on foreign soil, completes 3,000 runs in longest format". India Today. Retrieved 7 September 2021.
+ Karhadkar, Amol (20 February 2022). "Rohit appointed Test captain". The Hindu. Retrieved 22 February 2022.
+ "Rohit Sharma's elevation to India's Test captaincy praised by pundits, players". The Times of India. 20 February 2022. Retrieved 22 February 2022.
+ "Rohit Sharma: India's Test cricket captain retires from longest format". BBC Sport. 7 May 2025. Retrieved 9 May 2025.
+ "Rohit Sharma retires: A look at cricketer's numbers for India in Tests". The Indian Express. 7 May 2025. Retrieved 9 May 2025.
+ "Rohit Sharma announces retirement from Test Cricket". ESPNCricinfo. 7 May 2025.
+ "India captain Rohit Sharma announces Test retirement". International Cricket Council. 7 May 2025. Retrieved 7 May 2025.
+ Gupta, Rajarshi (29 May 2019). "From World Cup 2015 to World Cup 2019: Rohit Sharma most prolific six-hitter". India Today. Retrieved 4 August 2019.
+ "Rahul and Karthik in, Pant and Rayudu out of India's World Cup squad". ESPNcricinfo. 15 April 2019. Retrieved 31 July 2019.
+ "India vs South Africa Highlights, World Cup 2019: Ton-up Rohit Sharma helps India beat South Africa by six wickets". The Times of India. 6 June 2019. Retrieved 31 July 2019.
+ "ICC World Cup 2019, India vs South Africa: Rohit Sharma hits 23rd ODI ton, joins elite list". Hindustan Times. 6 June 2019. Retrieved 31 July 2019.
+ "Rohit Sharma first batsman to hit five centuries in a World Cup". The Times of India. 6 July 2019. Retrieved 31 July 2019.
+ "Rohit Sharma equals Sachin Tendulkar for most centuries in World Cup matches". Sportstar. 6 July 2019. Retrieved 31 July 2019.
+ "Rohit Sharma, With Five Timely Centuries, Wins 2019 ICC Cricket World Cup's Golden Bat". Outlook India. 14 July 2019. Retrieved 31 July 2019.
+ Kavthale, Sumeet (8 October 2023). "IND vs AUS: Rohit Sharma becomes oldest captain to lead India in World Cup, chases another major milestone". India TV. Retrieved 15 October 2023.
+ "With 7 World Cup hundreds, Rohit Sharma becomes the leading century scorer in the history of ODI World Cups". TV18. 11 October 2023. Retrieved 17 October 2023.
+ "Only ODI, India tour of Ireland, England and Scotland at Belfast, June 23 2007". ESPNcricinfo. 23 June 2007. Retrieved 5 August 2019.
+ "Pakistan in India ODI Series-5th ODI: India v Pakistan at Jaipur, 18 November 2007". ESPNcricinfo. 18 November 2007. Retrieved 5 August 2019.
+ "Ganguly dropped as selectors focus on youth". ESPNcricinfo. 20 January 2008. Retrieved 5 August 2019.
+ "Commonwealth Bank Series, 2007–08 : Records : Most Runs". ESPNcricinfo. 2008. Retrieved 5 August 2019.
+ "Commonwealth Bank Series – 1st Final: India v Australia at Sydney, 2nd March 2008". ESPNcricinfo. 2 March 2008. Retrieved 5 August 2019.
+ "Tendulkar opts out of Bangladesh tri-series". ESPNcricinfo. 25 December 2009. Retrieved 5 August 2019.
+ Monga, Sidharth (28 May 2010). "Taylor and Ervine seal terrific win". ESPNcricinfo. Retrieved 5 August 2019.
+ Veera, Sriram (30 May 2010). "Rohit's second ton seals comfortable win". ESPNcricinfo. Retrieved 5 August 2019.
+ "No Rohit Sharma in World Cup squad". ESPNcricinfo. 17 January 2011. Retrieved 5 August 2019.
+ "Tendulkar, Yuvraj, Gambhir out of entire WI tour". ESPNcricinfo. 27 May 2011. Retrieved 5 August 2019.
+ Monga, Sidharth (11 June 2011). "Rohit Sharma outdoes Andre Russell's heroics". ESPNcricinfo. Retrieved 5 August 2019.
+ "'One of them was always...': Suresh Raina recalls origin of Rohit-Dhawan partnership at 2013 Champions Trophy". Hindustan Times. 17 February 2025.
+ "Most sixes in an innings". ESPNcricinfo. 2019. Retrieved 5 August 2019.
+ "Most runs in an innings". ESPNcricinfo. 2019. Retrieved 5 August 2019.
+ "Rohit Sharma: India batsman hits 264, the highest ODI score". BBC Sport. 13 November 2014. Retrieved 5 August 2019.
+ "Kohli rested for Sri Lanka ODIs; Rohit to lead". ESPNcricinfo. 27 November 2017. Retrieved 5 August 2019.
+Finally, rescue arrived — but I had changed forever.`
+},
+{
+    title: "The Biggest Night mare of Indian Cinema",
+    cover: "C:\Users\dheer\Downloads",
+    description: "A Story  Of KHANSAAR CITY.",
+    content: `Ceasefire
+
+It all started with a whisper in the dark...
+
+Salaar: Part 1 – Ceasefire is a 2023 Indian Telugu-language epic action thriller film directed by Prashanth Neel and produced by Vijay Kiragandur under Hombale Films. The film stars Prabhas and Prithviraj Sukumaran in the lead roles alongside Shruti Haasan, Jagapathi Babu, Bobby Simha, Sriya Reddy, Ramachandra Raju, John Vijay, Easwari Rao, Tinnu Anand, Devaraj, Brahmaji and Mime Gopi. In the fictional dystopian city-state of Khansaar, where monarchy still exists, the film follows the friendship between Deva (Prabhas), the exiled prince of Khansaar, and Varadha (Prithviraj Sukumaran), the current prince of Khansaar. When a coup d'état is planned by his father's ministers and his relatives, Varadha enlists Deva's help to become Khansaar's undisputed ruler.
+
+The film's initial storyline was pitched from Neel's debut film Ugramm (2014) and is the maiden part of a two-part film.[4] It was officially announced in December 2020 under the title Salaar, however, in July 2023, its first installment was titled as Salaar: Part 1 – Ceasefire. Principal photography commenced in January 2021, and occurred sporadically in several legs over nearly three years, before wrapping in late 2023. Filming locations included Telangana, Italy and Budapest. Production difficulties, ranging from the pandemic, reshoots and VFX delays, postponed Salaar's release date several times. The music is composed by Ravi Basrur, cinematography handled by Bhuvan Gowda and editing by Ujwal Kulkarni.
+
+Part 1 – Ceasefire was theatrically released on 22 December 2023, coinciding with Christmas. The film received positive reviews from critics. It was a commercial success, earning ₹614 crore on a ₹270 crore budget making it the highest-grossing Telugu film of 2023, third highest-grossing Telugu film of all time, and the nineteenth highest-grossing Indian film of all time at the end of its theatrical run.[a] A sequel is in development.
+
+Plot
+icon
+This section needs additional citations for verification. Please help improve this article by adding citations to reliable sources in this section. Unsourced material may be challenged and removed. (August 2025) (Learn how and when to remove this message)
+In 1985, Deva and Vardha Raja "Vardha" Mannar are inseparable companions in Khansaar, a puissant city-state, ruled by a monarchial form of government led by Vardha's father Raja Mannar. When Raja Mannar orders the annihilation of the Shouryaanga tribe, a violent mob pounces on Deva and his mother at their residence. Vardha intervenes and confers an important territory in his possession to the mob's leader in exchange for sparing their lives; he then ensures that the duo discreetly leave Khansaar for good but Deva vows to return whenever Vardha calls for him.
+
+In 2017, NRI Krishnakanth realises that his daughter Aadhya, unbeknownst to him, has gone to Varanasi to immerse her mother's ashes from their home in New York City. Her arrival alerts Obulamma, a loyal servant to Vardha's apparently-insane step-sister Radha Rama; she crouched on the floor, trembling, muttering to herself about taking revenge. She hadn’t eaten anything until then, so Obulamma forcefully fed her. In front of Obulamma, she ate like a helpless little child, her head bowed in shyness and fear. Her timid nature made her face flush and break into a nervous sweat at that very moment. Obulamma looked at her with an expression that seemed to say, "Oh poor!". Then Obulamma instructs their henchmen to abduct her and Krishnakanth enlists the assistance of Bilal, who secures Aadhya at his friend Deva's outhouse in Tinsukia, Assam, where she pretends to have come for employment at a school run by Deva's austere mother. However, she is eventually discovered and about to be abducted but Deva's mother, who has always restrained him from resorting to violence, reluctantly instructs him to rescue her, prompting him to subdue the goons. Disappointed with the turn of events, Deva's mother decides to abscond with him, but upon witnessing Aadhya and Bilal being carried off in a convoy, she again signals Deva to rescue her. Deva intercepts the convoy, which bears the emblem of Khansaar and attracts the attention of Vardha, Obulamma and Radha Rama. The latter reveals to have staged the events to pit Deva against Vardha as opposing the emblem of Khansaar means death, a rule Deva himself is told to have established seven years ago; she also asserts that only one of Vardha and Deva will survive the forthcoming confrontation. Meanwhile, Bilal recounts the story of Khansaar, Deva and Vardha to Aadhya.
+
+In 1127, barbarous dacoits from Mannar, Shouryaanga and Ghaniyaar tribes seized control over an area, which they called Khansaar. Warriors from the three tribes have always protected Khansaar from annexation, even during the British Raj. In 1947, after the Indian independence movement, Raja Mannar's father Siva Mannar declared Khansaar's autonomy, erasing its existence from the map; to avoid internal conflicts, he split Khansaar into 101 provinces, commissioning Kapus to govern the provinces and 8 Doras to superintend 10-12 Kapus each; he declared himself as Karta, the king. He also authored Nibandhana, a constitution for Khansaar, bringing it into effect soon after. In 1985, after Siva Mannar's demise, Raja Mannar assassinated Dhaara Raisaar, a Shouryaanga tribesman destined to be the next Karta, and exterminated the entire tribe to avoid retaliation. He designated his own allies from Mannar and Ghaniyaar tribes as Doras and Kapus, thereby imposing his authority over Khansaar.
+
+In 2010, Bhaarava, Radha Rama's husband, insists Raja Mannar reconcile with Vardha and his brother Baachi, whom he has expelled for giving away his territory in 1985. Raja Mannar orders Ranga, a deranged Dora, to give up his seat for Vardha, enraging him; he then leaves Khansaar on some duty, appointing Radha Rama as the Regent. To avoid tussles for the throne in her father's absence, Radha Rama proposes initiating a ceasefire but faces heavy opposition from the Doras, who claim their right to vote for the ceasefire according to the Nibandhana. An election is scheduled after nine days and all the Doras including Raja Mannar's eldest son Rudra Mannar bring in mercenaries from various countries to challenge their claim as soon as the voting ends. Much to the chagrin of his allies, Vardha only calls for Deva, who is currently residing with his mother in Bharuch, Gujarat. Deva arrives at Khansaar and tolerates Vardha's humiliation for most of the time on his insistence. However, when Vishnu, son of a Ghaniyaar Dora Naarang, who persistently chooses girls from a scheduled tribe to rape, tries to molest a girl, Deva fights and kills him. As a result, Deva, Vardha and all their allies are incarcerated; Rudra instigates Naarang against Vardha and asks him to kill him during the trial for Vishnu's death. Deva consistently pleads with Naarang to spare Vardha but beheads him when he refuses to back off.
+
+On the day of voting, Raja Mannar returns and votes in favour of ceasefire but Vardha casts his deciding vote in favour of its termination. Vardha and Deva escape execution and murder Ranga and his cruel drug-addicted henchmen. Elsewhere, Raja Mannar reveals to Radha Rama that the Shouryaanga tribe lives on, having escaped the genocide, and that Bhaarava is a Shouryaanga tribesman, who has been conspiring against them all along. They capture Bhaarava's right-hand man Thiru, who reveals to them that Deva is the son of Dhaara and the actual heir to the throne of Khansaar and that Vardha sacrificed his territory to rescue Dhaara's family. Elsewhere, Ghaniyaar tribesmen Vaali, Gurung and Cheeka join hands against the Mannars while Rudra joins hands with his maternal uncle Om. Just as Vardha's allies discover that Deva is a Shouryaanga, Vardha declares him as his Salaar.
+
+Cast
+Prabhas as Devaratha "Deva" Raisaar alias "Salaar"
+Videsh Anand as young Devaratha
+Prithviraj Sukumaran in dual roles as
+Vardha Raja Mannar
+Karthikeya Dev as young Vardha Raja Mannar
+Shiva Mannar
+Jagapathi Babu as Raja Mannar
+Bobby Simha as Bhaarava
+Easwari Rao as Deva's mother
+Shruti Haasan as Aadhya
+Sriya Reddy as Radha Rama
+John Vijay as Ranga
+Tinnu Anand as Gaikwad alias "Baba"
+Devaraj as Om
+Brahmaji as Vaali
+Ramachandra Raju as Rudra Raja Mannar
+Harsh Roshan as young Rudra Raja Mannar
+MS Chowdary as Narang
+Ramana as Rinda
+Mime Gopi as Bilal
+Jhansi as Obulamma
+Pramod Panju as Baachi Raja Mannar
+Vajrang Shetty as Vishnu
+Saurav Lokesh as Cheeka
+Cheluvaraj as Gurung
+Madhu Guruswamy as Hazare, Rudra Raja's henchman
+Ravi Bhat as Krishnakanth
+Naveen Shankar as Pandit
+Shafi as Thiru
+Prudhvi Raj as a Village Sarpanch
+Saptagiri as Chandram
+Jason Shah as Consignment lord
+Sampath Ram as Vedha
+Kalpa Latha as Surabhi's mother
+Farzana as Surabhi, local tribe girl living in Khansaar
+Sathvik Varma as Obulamma's grandson
+Production
+Development
+
+
+Salaar: Part 1 – Ceasefire is the first collaboration of Prabhas (L) with Prashanth Neel.
+In November 2020, Neel was reported to begin production for his next directorial ventures with either N. T. Rama Rao Jr. or Prabhas soon.[8] On 2 December, Hombale Films announced that Neel would collaborate with Prabhas next, on a Telugu-language film (Neel's first) titled Salaar.[9][10]
+
+A muhurtam pooja ceremony was held on 15 January 2021 with the presence of the film's cast and crew in Hyderabad.[11] Ravi Basrur was roped in to compose the score, in his fourth consecutive film with Neel, while Bhuvan Gowda and Ujwal Kulkarni were approached to handle the cinematography and editing, respectively.[12] Initialed to be a one-part movie, on 8 July 2023, the production house announced that Salaar would be released in two parts, with the first subtitled Ceasefire.[13]
+
+Casting
+
+
+Shruti Haasan (L) was cast to play the lead actress role, pairing opposite Prabhas for the first time. Prithviraj Sukumaran (R) made his return to Telugu cinema after Police Police (2010).
+On casting Prabhas, Neel stated "I was drawn to his innocence. Prabhas exudes more innocence compared to most other actors. To draw out this innocence and show it on screen will be fantastic.",[14] while Prabhas stated that his character is "extremely violent", something that he "haven't really done before".[15] The latter was reported to get more fit and muscular for his role.[16] He was further reported to play a dual role, which was later denied.[17]
+
+On 28 January 2021, Prabhas wished Shruti Haasan a happy birthday, and welcomed her to the Salaar team.[18][19] She played the role of Aadhya and received a remuneration consisting ₹8 crore (US$950,000).[20][21] Prabhas, during a press meet for Radhe Shyam in Kochi, revealed that Prithviraj Sukumaran would play other lead role alongside Prabhas in the film thus, marking Prithviraj's return to Telugu cinema after Police Police (2010).[22][23]
+
+Madhu Guruswamy,[24] Jagapathi Babu,[25] Easwari Rao,[22] Sriya Reddy,[26] Tinnu Anand,[27] Bobby Simha,[28] Ramachandra Raju,[29] Saptagiri were cast to play prominent roles.[30] Mime Gopi and John Vijay's presence in the promotional trailer revealed their inclusion.[31]
+
+Filming
+
+A part of Salaar: Part 1 – Ceasefire was filmed in Matera, Italy.
+Principal photography commenced on 27 January 2021 at a set in Godavarikhani, a town in Telangana.[32] Haasan joined the production two days later.[33] An action sequence featuring Prabhas was reportedly filmed. A day later, an on-set picture of Prabhas was leaked to social media and went viral, prompting tight security to be arranged during filming.[34] On 8 February, cinematographer Bhuvan Gowda announced that the first leg had concluded.[35]
+
+The second leg commenced on 3 August 2021 in Hyderabad, with the filming of a scene featuring Prabhas and Shruti.[36] Since the filmmakers wanted Salaar to look "next level at any given angle", it became the first Indian film shot via Dark Centric Theme technology.[37][38] By 12 August, the second leg concluded.[39]
+
+Shortly after the release of Prabhas' film Radhe Shyam in March 2022, filming was halted, mainly due to him getting a knee surgery done in Spain and later joining the sets of Kalki 2898 AD.[40] By May 2022, 30 percent of filming was reportedly completed.[41] The third leg was reported to begin on 24 May,[16] but commenced instead on 18 May. The studio shared a behind-the-scenes video that day, which showcased the crew setting up a set for an action sequence.[42] The fourth leg commenced on 28 June in Hyderabad. The schedule reportedly had a huge set erected for an action sequence, which featured Prabhas, Shruti and various fighters, stunt-choreographed by the duo Anbariv. It was reported that the schedule would be a lengthy one.[43] In December, producer Vijay Kiragandur revealed that 85 percent of filming was finished.[26]
+
+Filming was reported to be in the final leg in early February 2023, and set to conclude by the month end.[44] In this leg, the crew shot a 20-minute-long action sequence in the middle of the sea, at a cost of around ₹10 crore (US$1.2 million).[45] Haasan joined the sets on 10 February, after being busy for the post-production and release works for Veera Simha Reddy and Waltair Veerayya.[46] She completed filming her portions by 23 February.[47] In mid March, production moved to Matera, Italy; filming would then continue in Naples, then Rome and Budapest.[48] The initial release date of 28 September 2023 was postponed due to reshoots in mid-September. It was reported that after watching the final edit, Neel felt that there was room for improvement.[49] In late October, a "big war sequence" was filmed, featuring over 750 vehicles, including jeeps, tanks and trunks.[50] Principal photography wrapped after a total of 114 working days over nearly three years.[51]
+
+Post-production
+In December 2022, Vijay Kiragandur stated that visual effects work would take around six months.[26] By August 2023, post-production work was moved to Basroor village in Karnataka, where composer Ravi Basrur's studio is located, reportedly to ensure security and prevent leaks.[52] Shruti Haasan began dubbing her portions in mid-August 2023, and did so in Telugu, Kannada, Tamil, Malayalam and Hindi. She completed her dubbing work by early September.[53] Prithviraj Sukumaran would do likewise by 10 December.[54]
+
+Approximately 600 VFX shots were still pending in mid-September which, along with the reshoots, caused the postponement of the original 28 September release date.[49]
+
+Soundtrack
+Further information: Salaar: Part 1 – Ceasefire (soundtrack)
+The music and background score is composed by Ravi Basrur, in his fourth collaboration with Neel after Ugramm, KGF: Chapter 1 and KGF: Chapter 2. The audio rights were acquired by Divo.[55] The first single titled "Sooreede" was released on 13 December 2023.[56] Three more singles—"Prathi Gaadhalo", "Sound of Salaar" and "Vinaraa"—followed on 21, 22 and 26 December respectively.[57][58][59] The entire soundtrack album was released on 31 December 2023.[60]
+
+Marketing
+When the teaser of Salaar: Part 1 – Ceasefire was released on 6 July 2023, it had more than 83 million views in 24 hours, breaking the record for an Indian film.[61] The first trailer of the film was released on 1 December 2023.[62] The second trailer was released on 18 December 2023.[63]
+
+Release
+Theatrical
+Salaar Part 1 – Ceasefire was theatrically released on 22 December 2023 in standard and IMAX formats.[64] It was released in Telugu along with dubbed versions of Kannada, Hindi, Tamil and Malayalam languages.[65][66][67] The film received an A (adults only) certification from the Central Board of Film Certification on the account of intense action sequences and violence.[68] The makers expected a U/A (parental guidance) classification, but were unwilling to make cuts, and since the board had updated their rules, the makers accepted the adult classification.[69][70]
+
+Earlier in August 2021, it was announced that the film was going to release on 14 April 2022.[71] The film was later postponed due to Neel and Hombale's film, KGF: Chapter 2 which was scheduled to release on that date.[72] In March 2022, producer Vijay Kiragandur in an interview with Pinkvilla stated that the film was postponed to the second quarter (April–June) of 2023 due to production delays owing to the COVID-19 pandemic.[73] In August 2022, the release date was announced as 28 September 2023 but postponed to 22 December 2023.[64][74] On 5 July 2024, the film released in Japan, achieving the third-biggest opening for an Indian film.[75][76]
+
+Distribution
+It was released by the production house Hombale Films in Karnataka.[77] The film was distributed in North America by Moksha Movies and Prathyangira Cinemas jointly.[78] AA Films acquired the distribution rights in North India[79] while Prithviraj Productions acquired the distributed rights in Kerala.[80] Mythri Movie Makers acquired the Nizam area distribution rights.[81] The film was distributed across Andhra Pradesh by Sree Siri Sai Cinemas, Lakshmi Narasimha Sri Manikanta Films, Geeta Film Distributor, KSN Tele Films, Sri Vengamamba Cinemas and Shilpakala Entertainments.[82][83] The Tamil Nadu distribution rights were acquired by Red Giant Movies.[84]
+
+Home media
+Salaar earned ₹350 crore (US$41 million) from non-theatrical distribution rights including satellite, digital and audio before release.[85] Disney Star acquired the satellite rights of Telugu and other dubbed versions. The digital streaming rights were acquired by Netflix for five languages.[86] The film was premiered on Netflix from 20 January 2024 in Telugu and dubbed versions of Kannada, Tamil and Malayalam languages.[87] An English dubbed version began streaming from 5 February 2024.[88] The Hindi dubbed version was premiered on Disney+ Hotstar from 16 February 2024.[89] The original Telugu-language version of the film was premiered on television on 21 April 2024 on Star Maa.[90] The Hindi-language version was premiered on 25 May 2024 on Star Gold.[91] The film was also released in Japanese Blu-ray version on 4 December 2024.[92]
+
+Reception
+Critical response
+Salaar: Part 1 – Ceasefire received generally positive reviews from critics.[93] On the review aggregator website Rotten Tomatoes, 73% of 22 critics' reviews are positive, with an average rating of 5.9/10. The website's consensus reads: "Salaar: Part 1 - Ceasefire leavens its non-stop action with well-written characters who keep things engaging even as the set pieces threaten to overwhelm."[94]
+
+The film received praised for the direction, performances, storyline, action sequences, BGM and world building of Khansaar but received criticism for its First Half and similarities with Ugramm and KGF.
+
+Paul Nicodemus of The Times of India gave the film 3.5/5 and wrote "It is a riveting watch for those with a taste for grand and epic narratives. Fans of Prabhas and Prithviraj Sukumaran will find much to admire in this intense and captivating film. It's a film that will entertain and impress with its scale, but might require some patience in the initial stages."[95] Janany K of India Today gave the film 3.5/5 and wrote "Salaar: Part 1 - Ceasefire is a mass masala action entertainer that celebrates Prabhas's stardom. Now, get ready for Salaar: Part 2 - Shouryaanga Parvam".[96] S. Devasankar of Pinkvilla gave the film 3/5 and wrote "Prashanth Neel's Telugu debut is nothing short of a masterpiece, a visual spectacle. The film engages fans with brilliantly choreographed action sequences without losing track of the underlying story and drama. Prithviraj Sukumaran was right when he said that Salaar at its core is a drama. The drama definitely works out, and the filmmaker has hit it out of the park, with the help of his star-studded cast."[97]
+
+Bollywood Hungama gave the film 3/5 and wrote "On the whole, Salaar: Part 1 – Ceasefire boasts of whistle-worthy moments that will be loved by the masses. However, the excessive violence, a needlessly complicated second half and a limited showcasing due to Dunki will affect its box office prospects to an extent."[98] Mayur Sanap of Rediff gave the film 3/5 and wrote "[Prashanth] Neel ups the ante on all of the formulaic elements from KGF by instilling them with more ambition and technical dazzle that sustain his bonkers vision."[99] Sangeetha Deva Dundoo of The Hindu wrote "Salaar is tailored to cater to lovers of mass action entertainers. There is a lot of indulgent ‘build up’ with nearly every character — the mother, Obulamma, Rama, the businessman who fears for his daughter Aadya, the children, and several aides — talks in exalted terms about Deva at regular intervals. At one point, I wanted the film to cut the chase and tell us what makes him a fiery warlord."[100]
+
+Saibal Chatterjee of NDTV gave the film 2.5/5 and wrote "Solid star turns from Prabhas and Prithviraj Sukumaran are the main draws of Salaar: Part 1 - Ceasefire. The rest of the film's appeal lies in the lure of unbridled excess."[101] Sonil Dedhia of News18 gave the film 2.5/5 and wrote "Overall, Salaar is only for Prabhas fans and for those who feel an assault on the senses is a form of cinema. But if you love your eardrums and have had your fill of the super-heroic exploits of an underdog-turned-top dog hero, you can give this film a probable miss."[102] Shubhra Gupta of The Indian Express gave the film 2/5 and wrote "Salaar Part 2 promises more, more, more. Are we ready for it? Most of part one is eye-glazing enough, making you numb to the murder and mayhem: all noise, meaning very little."[103]
+
+Monika Rawal Kukreja of Hindustan Times wrote "Prabhas makes a stellar comeback, film snatches Animal's 'most violent movie of the year' crown."[104]
+
+Box office
+Salaar: Part 1 – Ceasefire earned ₹108 crore (US$13 million) domestically on the first day while it collected a total of ₹178.70 crore (US$21 million) worldwide.[105][106] The film emerged as the highest-grossing Telugu film of 2023, fourth highest-grossing Telugu film of all time, sixth highest-grossing South Indian film of all time, Fifth highest-grossing Indian film of 2023 and 15th highest-grossing Indian film of all time.[107] It has grossed ₹614 crore worldwide.[a]
+
+Sequel
+The sequel of the film, titled Salaar: Part 2 – Shouryaanga Parvam, was revealed at the end of the film.[108][109] In January 2024, Kiragandur confirmed that the script is ready. In November 2024, Hombale Films announced that the sequel will release in 2026.[110] The filming of the sequel continued from August 2024 in Ramoji Film City.[111][112][113]
+
+Notes
+ According to Box Office India Salaar: Part 1 – Ceasefire grossed around ₹612 crore worldwide and Hindustan Times reported ₹617 crore while India Today reported that the film grossed around ₹700 crore worldwide during its 2023 run. In July 2024, the film released in Japan, earning JPY 23 million (USD 142,000; ₹1.19 crore) in its initial days, bringing the adjusted worldwide total to approximately ₹614–702 crore.[5][6][7]
+References
+ "Salaar gets 'A' certificate; movie runtime details out". Telangana Today. 9 December 2023. Archived from the original on 9 December 2023. Retrieved 9 December 2023.
+ "Do you know the real production cost of Salaar ?". Deccan Chronicle. 18 December 2023. Archived from the original on 24 December 2023. Retrieved 26 December 2023.
+ "'Salaar' box office Day 14: Prabhas' film crawls towards Rs 400-crore mark in India". India Today. 5 January 2024. Retrieved 18 August 2025.
+ "Prashanth Neel confirms Salaar is a mix of 'Ugramm's story and KGF style of making'". Hindustan times. 21 December 2023. Archived from the original on 21 December 2023. Retrieved 24 December 2023.
+ "Salaar Final India And Worldwide Business". Box Office India. 18 February 2024. Retrieved 18 August 2025.
+ "Meet star with most ₹500 crore box office hits: The star kid who beat Shah Rukh, Salman Khan, Rajinikanth, Ranbir Kapoor". Hindustan Times. 28 August 2025. Retrieved 29 August 2025.
+ "Prabhas's 'Salaar' is the third biggest opener in Japan". India Today. 10 July 2024. Retrieved 19 August 2025.
+ "KGF director Prashanth Neel to direct Prabhas, official announcement to be made soon". The Times of India. 30 November 2020. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 21 December 2023.
+ "Prabhas is Salaar in KGF director Prashanth Neel film. First-look poster out". India Today. 2 December 2020. Archived from the original on 21 April 2023. Retrieved 22 December 2023.
+ "A Baahubali coup: KGF maker Prashanth Neel collaborates with Prabhas for Salaar". The Times of India. 2 December 2020. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 21 December 2023.
+ "Superstar Moment! Prabhas and Yash from 'Salaar' launch in Hyderabad". The Times of India. 15 January 2021. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 21 December 2023.
+ "Salaar: DOP Bhuvan Gowda shares a small sneak-peek into the film's shoot". The Times of India. 5 February 2021. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 21 December 2023.
+ "'Salaar' Teaser: Prabhas and Prashanth Neel's Universe 'Salaar Part 1': CEASEFIRE teaser is here and it promises to be one of the most violent and thrilling rides!". The Times of India. 8 July 2023. ISSN 0971-8257. Archived from the original on 2 December 2023. Retrieved 22 December 2023.
+ "Prashanth Neel opens up about casting Prabhas in his next". The Times of India. 4 December 2020. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 21 December 2023.
+ "Prabhas to star in 'KGF' director Prashanth Neel's next, 'Salaar'". Telangana Today. 2 December 2020. Archived from the original on 9 March 2022. Retrieved 9 March 2022.
+ "Salaar: Prabhas undergoes physical transformation; to resume shoot on this date". The Times of India. 18 May 2022. ISSN 0971-8257. Archived from the original on 25 November 2022. Retrieved 22 December 2023.
+ "Prabhas double role in 'Salaar' creates a buzz among fans". The Times of India. 16 June 2022. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Shruti Haasan is the leading lady of Prabhas starrer Salaar". The Times of India. 28 January 2021. ISSN 0971-8257. Archived from the original on 30 April 2023. Retrieved 21 December 2023.
+ "Shruti Haasan brought on-board for Prabhas, Prashanth Neel's Salaar". The Times of India. 28 January 2021. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 21 December 2023.
+ Rathi, Aditi (19 December 2023). "What Is Shruti Haasan's Role in Salaar?". ComingSoon.net - Movie Trailers, TV & Streaming News, and More. Archived from the original on 21 December 2023. Retrieved 21 December 2023.
+ "Shruti Haasan: 'Salaar is genuinely one of the nicest, no-nonsense films I have been part of'". The Indian Express. 17 January 2023. Archived from the original on 21 December 2023. Retrieved 21 December 2023.
+ "Prabhas reveals Prithviraj Sukumaran has been roped in for Salaar". The Times of India. 9 March 2022. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Prithviraj to play a key role in Prashanth Neel's 'Salaar'?". The Times of India. 19 October 2021. ISSN 0971-8257. Archived from the original on 23 December 2023. Retrieved 22 December 2023.
+ "Prabhas's 'Salaar' will be twice as big as KGF: Reports". The Times of India. 19 August 2021. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Jagapathi Babu joins Prabhas in Salaar as Rajamanaar". The Times of India. 23 August 2021. ISSN 0971-8257. Archived from the original on 22 April 2023. Retrieved 22 December 2023.
+ "Salaar: Prabhas, Shruti Haasan's film not postponed, makers rubbish rumours of delayed release". The Times of India. 24 December 2022. ISSN 0971-8257. Archived from the original on 26 December 2022. Retrieved 22 December 2023.
+ "Tinnu Anand showers praise on 'Salaar' director Prashant Neel". The Times of India. 10 July 2023. ISSN 0971-8257. Archived from the original on 3 August 2023. Retrieved 22 December 2023.
+ "Producer says Prabhas starrer 'Salaar Part 1: The Ceasefire' postponed due to THIS astrological reason". The Times of India. 13 December 2023. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Exclusive! Garuda Ram – KGF gave me an identity, so even if my role in Salaar is great, it will be second best for me". OTTPlay. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Sapthagiri excitedly completes dubbing for 'Salaar,' anticipates a double blockbuster". The Times of India. 9 July 2023. ISSN 0971-8257. Archived from the original on 9 July 2023. Retrieved 22 December 2023.
+ "5 reasons to watch Prashanth Neel and Prabhas's 'Salaar' in theatres!". The Times of India. ISSN 0971-8257. Archived from the original on 21 December 2023. Retrieved 22 December 2023.
+ "Prabhas to kick-off 'Salaar' with an action episode in this Telangana town". The Times of India. 27 January 2021. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 21 December 2023.
+ "Shruti Haasan begins work on film with Prabhas from today". The Times of India. 29 January 2021. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 21 December 2023.
+ "Prabhas' look from the sets of 'Salaar' leaked online: Fans go berserk". The Times of India. 30 January 2021. ISSN 0971-8257. Archived from the original on 7 December 2022. Retrieved 21 December 2023.
+ "Salaar: First schedule of Prabhas starrer wrapped up!". The Times of India. 8 February 2021. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 21 December 2023.
+ "'Salaar' second schedule starts rolling; Prabhas and Shruti Haasan join the shoot". The Times of India. 3 August 2021. ISSN 0971-8257. Archived from the original on 17 March 2023. Retrieved 22 December 2023.
+ "Prabhas's 'Salaar' to be the first Indian film to use this Hollywood Technology?". The Times of India. 25 September 2021. ISSN 0971-8257. Archived from the original on 6 May 2023. Retrieved 22 December 2023.
+ "Hollywood Technology to be used for 'Salaar', Prabhas in the lead". ZEE5. 26 September 2021. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Shruti Haasan wraps up latest schedule of Salaar. Don't miss Prabhas's treat for her". India Today. 12 August 2021. Archived from the original on 7 April 2022. Retrieved 22 December 2023.
+ "Prabhas to rejoin sets of Nag Ashwin's Project K soon". The Times of India. 23 April 2022. ISSN 0971-8257. Archived from the original on 11 February 2023. Retrieved 22 December 2023.
+ "Prabhas's 'Salaar' promotions begin with the launch of official Twitter handle". The Times of India. 17 May 2022. ISSN 0971-8257. Archived from the original on 20 November 2022. Retrieved 22 December 2023.
+ "Salaar: Prashanth Neel and team preps for a massive action sequence. See video". The Times of India. 18 May 2022. ISSN 0971-8257. Archived from the original on 19 October 2022. Retrieved 22 December 2023.
+ "Prabhas's 'Salaar' new shooting schedule begins in Hyderabad". The Times of India. 28 June 2022. ISSN 0971-8257. Archived from the original on 23 December 2023. Retrieved 22 December 2023.
+ "Prabhas' 'Salaar' in the final leg of its shoot". The Times of India. 7 February 2023. ISSN 0971-8257. Archived from the original on 31 March 2023. Retrieved 22 December 2023.
+ "Director Prashant Neil To Shoot Huge Climax Sequence For Prabhas' Salaar". News18. 1 June 2022. Archived from the original on 30 June 2022.
+ "Shruti Haasan excited to be back on the sets of Prabhas co-starrer Salaar". The Times of India. 10 February 2023. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Shruti Haasan heaps praise on Prabhas and Prashanth Neel as she wraps up shoot for 'Salaar'". The Times of India. 23 February 2023. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Prashanth Neel's Prabhas-starrer 'Salaar' shot at James Bond film locations". The Times of India. 31 March 2023. ISSN 0971-8257. Archived from the original on 2 December 2023. Retrieved 22 December 2023.
+ "Salaar: Will Prabhas' film face more delays due to climax reshoot?". The Times of India. 25 September 2023. ISSN 0971-8257. Archived from the original on 6 October 2023. Retrieved 22 December 2023.
+ "'Salaar: Part 1 Ceasefire' action sequences shot like a big war sequence like a Hollywood film; Sources confirm!". The Times of India. 2 November 2023. ISSN 0971-8257. Archived from the original on 5 November 2023. Retrieved 22 December 2023.
+ "Salaar Part 1: Prabhas and Shruti Haasan's Film Was Wrapped In 114 Days; Deets Inside". News18. 1 December 2023. Archived from the original on 21 December 2023. Retrieved 22 December 2023.
+ "Prabhas' 'Salaar: Part 1 – Ceasefire' postproduction moves to Karnataka village". The Times of India. 21 August 2023. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Salaar: Shruti Haasan records dubbing in five languages for Prabhas starrer". The Times of India. 29 August 2023. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Prithviraj Sukumaran completed the dubbing of Salaar: Part 1 – Ceasefire in all languages! Says, "Deva and Varadha will meet you in theatres"". The Times of India. 10 December 2023. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ English, Suma (14 September 2023). "Non-Theatrical Rights For Prabhas' Salaar Sold For ₹350 Crore". TeluguStop.com. Archived from the original on 23 December 2023. Retrieved 22 December 2023.
+ "'Salaar' first song 'Sooreede' out. Fans say it is 'pure goosebumps'". India Today. 13 December 2023. Archived from the original on 13 December 2023. Retrieved 13 December 2023.
+ "Salaar: Part 1 - Ceasefire second single released: Prathikadalo talks about the power of forgiveness". Hindustan Times. 21 December 2023. Archived from the original on 25 December 2023. Retrieved 9 January 2024.
+ "Sound of Salaar (From "Salaar Cease Fire") Song | Ravi Basrur". gaana.com. Archived from the original on 10 January 2024. Retrieved 22 December 2023..
+ "Vinaraa (From "Salaar Cease Fire - Telugu") Song | Ravi Basrur". gaana.com. Archived from the original on 10 January 2024. Retrieved 26 December 2023.
+ "Salaar: Part 1 – Ceasefire (Telugu) [Original Motion Picture Soundtrack]". Spotify. 31 December 2023. Archived from the original on 9 January 2024. Retrieved 9 January 2024.
+ "Prabhas's Salaar Teaser Breaks Records". Times Now. Archived from the original on 8 July 2023. Retrieved 8 July 2023.
+ "'Salaar: Part 1 – Ceasefire' trailer: Prabhas is a one-man in army in Prashanth Neel's action extravaganza". The Hindu. 2 December 2023. Archived from the original on 2 December 2023. Retrieved 2 December 2023.
+ "'Salaar' trailer 2: Prabhas and Prithviraj's action-drama is pure goosebumps". India Today. 18 December 2023. Archived from the original on 23 December 2023. Retrieved 18 December 2023.
+ "CONFIRMED: Prabhas' Salaar To Release on December 22; to clash with Shah Rukh Khan's Dunki". Bollywood Hungama. 25 September 2023. Archived from the original on 25 September 2023. Retrieved 25 September 2023.
+ "Salaar Release Date : రూమర్స్ నమ్మెుద్దు.. సలార్ వచ్చేది అప్పుడే." Hindustan Times Telugu. Archived from the original on 14 May 2023. Retrieved 14 May 2023.
+ "Salaar: Prabhas, Prashanth Neel's film release date announced with new poster". DNA. 15 August 2022. Archived from the original on 15 August 2022. Retrieved 15 August 2022.
+ "Prabhas Reveals Prithviraj Sukumaran Will Be The Part Of 'Salaar'". Outlook. 9 March 2022. Archived from the original on 9 March 2022. Retrieved 9 March 2022. 'Salaar' will be shot in both Telugu and Kannada languages and will be dubbed into Hindi, Tamil, and Malayalam languages.
+ "After 'Animal', 'Salaar Part 1, CeaseFire' gets 'A' certificate from the Censor Board". Deccan Herald. Retrieved 11 December 2023.
+ "Prashanth Neel on Salaar getting an A certificate: 'I haven't made a vulgar film'". Hindustan Times. 20 December 2023. Retrieved 20 December 2023.
+ "Prashanth Neel on Salaar getting A certificate: 'I was very disappointed, called Prabhas sir…'". The Indian Express. 20 December 2023. Retrieved 22 December 2023.
+ Ramya Palisetty (22 August 2021). "Yash's KGF 2 to release on Apr 14, 2022, to clash with Prabhas's Salaar". India Today. Archived from the original on 23 August 2021. Retrieved 23 August 2021.
+ "Amid Kalki 2898 AD emerging as the global blockbuster, Prabhas' Salaar releases at the Japan box office". Firstpost. 6 July 2024. Retrieved 30 August 2024.
+ "EXCLUSIVE: Salaar to be a Summer 2023 release; Producers open up about shoot schedule, Prabhas & more". PINKVILLA. 24 March 2022. Archived from the original on 28 March 2022. Retrieved 28 March 2022.
+ "Salaar makers confirm Prabhas-starrer will clash with Shah Rukh Khan's Dunki, fans call it 'biggest clash ever'". DNA India. Archived from the original on 30 September 2023. Retrieved 29 September 2023.
+ "Prabhas and Prithviraj Sukumaran starrer Salaar: Part 1 – Ceasefire to release in Japan on July 5". Bollywood Hungama. 4 May 2024. Retrieved 4 May 2024.
+ "Prabhas's 'Salaar' is the third biggest opener in Japan". India Today. 10 July 2024. Retrieved 13 July 2024.
+ Hymavathi, Ravali (28 January 2022). "HBD Shruti Haasan: The 'Salaar' Beauty Is Introduced As 'Aadya' From The Movie". www.thehansindia.com. Archived from the original on 28 January 2022. Retrieved 9 March 2022.
+ "Salaar in North America". idlebrain.com. 30 March 2023. Archived from the original on 6 June 2023. Retrieved 6 June 2023.
+ "Salaar to release across PVR INOX theatres in India, says multiplex chain". Business Today. 21 December 2023. Retrieved 21 December 2023.
+ "'Salaar: Part 1 – Ceasefire' ropes in THIS Malayalam superstar to present the Prabhas starrer in Kerala". Times of India. 6 November 2023. Archived from the original on 23 December 2023. Retrieved 6 November 2023.
+ "Telugu consortium buys Salaar rights in AP, Telangana". Deccan Chronicle. 26 October 2023. Retrieved 26 October 2023.
+ "Salaar (@SalaarTheSaga) on X". X (formerly Twitter).
+ "Salaar AP Distributors List". M9 News. 15 November 2023. Retrieved 15 November 2023.
+ "Red Giant Movies to release Salaar in Tamil Nadu". Cinema Express. 10 November 2023. Archived from the original on 10 November 2023. Retrieved 10 November 2023.
+ "Prabhas' Salaar's non-theatrical rights sold for over Rs 350 crore". India Today. 13 September 2023. Archived from the original on 2 January 2024. Retrieved 2 January 2024.
+ "BREAKING: Prabhas-starrer Salaar's satellite, digital and audio rights sold for a RECORD Rs. 350 crores". Bollywood Hungama. 13 September 2023. Archived from the original on 14 September 2023. Retrieved 13 September 2023.
+ "Prabhas, Prithviraj Sukumaran's 'Salaar: Part 1' to release on OTT on this date". India Today. 19 January 2024. Archived from the original on 19 January 2024. Retrieved 19 January 2024.
+ "'Salaar Part 1: Ceasefire' now streaming on Netflix in English language". Deccan Herald. Retrieved 6 February 2024.
+ "Prabhas starrer Salaar Part 1: Ceasefire to stream in Hindi from February 16 on Disney+ Hotstar". Bollywood Hungama. 9 February 2024. Archived from the original on 11 June 2024. Retrieved 9 February 2024.
+ "Salaar TV Premiere: టీవీ ఛానెల్‍లో వచ్చేస్తున్న సలార్ మూవీ.. టీవీ ప్రీమియర్ టీజర్ కూడా వచ్చేసింది.. డేట్, టైమ్ ఇవే". Hindustan Times (in Telugu). Archived from the original on 26 May 2024. Retrieved 18 April 2024.
+ "Prabhas starrer Salaar Part 1: Ceasefire to premiere on Star Gold on THIS date". Bollywood Hungama. 24 May 2024. Retrieved 24 May 2024.
+ "Salaar: Part 1 Ceasefire [Blu-ray]". Blu-ray.com.
+ "Salaar First Reviews Out: Prabhas-Starrer Action Flick Gets Mixed Response". ABP News. 22 December 2023. Archived from the original on 25 December 2023. Retrieved 25 December 2023.
+ "Salaar: Part 1 – Ceasefire". Rotten Tomatoes. Fandango Media. Retrieved 26 December 2023.
+ "Salaar Movie Review : A Riveting Tale of Power and Brotherhood in a Dystopian World". The Times of India. ISSN 0971-8257. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "'Salaar' Review: Prabhas is an invincible hero in the comeback film he deserves". India Today. 22 December 2023. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Salaar: Part 1 - Ceasefire Movie Review: Prabhas and Prashanth Neel deliver an epic cinematic spectacle". PINKVILLA. 22 December 2023. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Salaar Movie Review: CEASEFIRE boasts of moments that will be loved by the masses". Bollywood Hungama. 22 December 2023. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ SANAP, MAYUR. "Salaar Review: Adrenaline-Filled Action Ride". Rediff. Archived from the original on 23 December 2023. Retrieved 22 December 2023.
+ Dundoo, Sangeetha Devi (22 December 2023). "'Salaar: Part 1 – Ceasefire' movie review: Prabhas returns to form in Prashanth Neel's indulgent saga of friends in a dystopian land". The Hindu. ISSN 0971-751X. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Salaar: Part 1 - Ceasefire Review: Star Turns From Prabhas, Prithviraj Sukumaran Are The Main Draws". NDTV.com. Archived from the original on 23 December 2023. Retrieved 22 December 2023.
+ "Salaar Review: Prashanth Neel Shows Prabhas In His Best Form But It Is Not Everyone's Cup of Tea". News18. 22 December 2023. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Salaar Movie Review: Prabhas' violence-riddled film is all noise, meaning very little". The Indian Express. 22 December 2023. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "Salaar review: Prabhas makes a stellar comeback, film snatches Animal's 'most violent movie of the year' crown". Hindustan Times. 22 December 2023. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "'Salaar' box office collection Day 1: Prabhas' film earns Rs 178.7 crore globally". India Today. 23 December 2023. Archived from the original on 23 December 2023. Retrieved 23 December 2023.
+ "Salaar worldwide box office collection day 1: Prabhas' film grosses over ₹178 crore, creates history". Hindustan Times. 23 December 2023. Archived from the original on 24 December 2023. Retrieved 25 December 2023.
+ "Salaar review: Prabhas makes a stellar comeback, film snatches Animal's 'most violent movie of the year' crown". Hindustan Times. 22 December 2023. Archived from the original on 22 December 2023. Retrieved 22 December 2023.
+ "'Salaar' Part 2 title revealed in film's climax. Find out". India Today. 22 December 2023. Retrieved 22 December 2023.
+ "Salaar Part 2 confirmed! Prabhas starrer to be titled 'Shouryanga Parvam'". Times of India. January 2024. Retrieved 1 January 2024.
+ "Salaar producer Vijay Kiragandur reveals release date of Prabhas-starrer's sequel: 'Part 2 will be like Game of Thrones'". DNA India. Archived from the original on 4 January 2024. Retrieved 4 January 2024.
+ "Prabhas and Prithviraj Sukumar starrer 'Salaar 2' set to begin filming in August; deets inside". The Times of India. 3 July 2024. ISSN 0971-8257. Retrieved 12 July 2024.
+ "Prabhas to begin shooting for 'Salaar Part 2' from August 10". India Today. 3 July 2024. Retrieved 12 July 2024.
+ "Prabhas and Prithviraj Sukumaran starrer Salaar 2: Shauryanga Parvam to go on floors on August 10; 15-day shoot set in Ramoji in Hyderabad to serve as location: Report". Bollywood Hungama. 3 July 2024. Retrieved 3 July 2024....`
+}
+];
+
+const loginPage = document.getElementById("loginPage");
+const library = document.getElementById("library");
+const reader = document.getElementById("reader");
+const header = document.getElementById("mainHeader");
+
+function login() {
+    const user = document.getElementById("username").value;
+    const pass = document.getElementById("password").value;
+
+    if(user === "admin" && pass === "1234") {
+        loginPage.style.display = "none";
+        header.style.display = "flex";
+        library.style.display = "grid";
+        loadLibrary();
+    } else {
+        document.getElementById("loginError").innerText = "Invalid credentials!";
+    }
+}
+
+function logout() {
+    location.reload();
+}
+
+function loadLibrary() {
+    library.innerHTML = "";
+    books.forEach((book, index) => {
+        const card = document.createElement("div");
+        card.className = "book-card";
+        card.innerHTML = `
+            <img src="${book.cover}">
+            <h3>${book.title}</h3>
+            <p>${book.description}</p>
+        `;
+        card.onclick = () => openBook(index);
+        library.appendChild(card);
+    });
+}
+
+function openBook(index) {
+    const book = books[index];
+    library.style.display = "none";
+    reader.style.display = "block";
+
+    document.getElementById("bookTitle").innerText = book.title;
+    document.getElementById("bookDescription").innerText = book.description;
+    document.getElementById("bookContent").innerText = book.content;
+}
+
+function backToLibrary() {
+    reader.style.display = "none";
+    library.style.display = "grid";
+}
+
+function toggleDarkMode() {
+    document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
